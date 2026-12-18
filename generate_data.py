@@ -3,6 +3,7 @@ import random
 import string
 import json
 from faker import Faker
+from constants import *
 
 
 class RegisterNewCourier:
@@ -33,7 +34,7 @@ class RegisterNewCourier:
         }
 
         # отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response
-        response = requests.post('https://qa-scooter.education-services.ru/api/v1/courier', data=payload)
+        response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
 
         # если регистрация прошла успешно (код ответа 201), добавляем в список логин и пароль курьера
         if response.status_code == 201:
@@ -62,9 +63,27 @@ class RegisterNewCourier:
                 }
         
         payload_string = json.dumps(payload)
-
-        track = requests.post('https://qa-scooter.education-services.ru/api/v1/orders', data=payload_string).json()['track']
-
-        id_order = requests.get(f'https://qa-scooter.education-services.ru/api/v1/orders/track?t={track}')
+        track = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string).json()['track']
+        id_order = requests.get(f'{BASE_URL}{ORDER_ENDPOINT}/track?t={track}')
         return id_order.json()["order"]["id"]
+
+
+    # метод создает заказ и возвращает его Id
+    def create_order_and_return_track(self):
+        payload = {
+                    "firstName": self.fake.first_name(),
+                    "lastName": self.fake.last_name(),
+                    "address": self.fake.address(),
+                    "metroStation": random.randint(0, 236),
+                    "phone": self.fake.phone_number(),
+                    "rentTime": random.randint(1, 7),
+                    "deliveryDate": self.fake.date(),
+                    "comment": "no comment",
+                    "color": ["BLACK"]
+                }
+        
+        payload_string = json.dumps(payload)
+        track = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string).json()['track']
+        return track
+
     
