@@ -28,8 +28,8 @@ class TestCreateOrder:
             "color": color
         }
         payload_string = json.dumps(payload)
-        # Создаем заказ
-        response = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string)
+        with allure.step('Создаем заказ'):
+            response = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string)
         # Проверяем код ответа
         assert response.status_code == 201
         # Проверяем, что тело ответа содержит track
@@ -51,7 +51,7 @@ class TestCreateOrder:
             "comment": "no comment",
         }
         payload_string = json.dumps(payload)
-        # Создаем заказ
-        response = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string)
+        with allure.step('Создаем заказ'):
+            response = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string)
         assert response.status_code == 201
         assert response.json()['track']

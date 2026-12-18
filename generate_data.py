@@ -4,6 +4,7 @@ import string
 import json
 from faker import Faker
 from constants import *
+import allure
 
 
 class RegisterNewCourier:
@@ -14,8 +15,7 @@ class RegisterNewCourier:
         random_string = ''.join(random.choice(letters) for i in range(length))
         return random_string
 
-    # метод регистрации нового курьера возвращает список из логина и пароля
-    # если регистрация не удалась, возвращает пустой список
+    @allure.step('Регистрируем нового курьера')
     def register_new_courier_and_return_login_password(self):
     
         # создаём список, чтобы метод мог его вернуть
@@ -48,7 +48,7 @@ class RegisterNewCourier:
 
     fake = Faker(locale="ru_RU")   
 
-    # метод создает заказ и возвращает его Id
+    @allure.step('Создаем заказ и получаем его id')
     def create_order_and_return_id(self):
         payload = {
                     "firstName": self.fake.first_name(),
@@ -68,7 +68,7 @@ class RegisterNewCourier:
         return id_order.json()["order"]["id"]
 
 
-    # метод создает заказ и возвращает его Id
+    @allure.step('Создаем заказ и получаем его трек-номер')
     def create_order_and_return_track(self):
         payload = {
                     "firstName": self.fake.first_name(),
@@ -86,4 +86,7 @@ class RegisterNewCourier:
         track = requests.post(BASE_URL+ORDER_ENDPOINT, data=payload_string).json()['track']
         return track
 
-    
+    @allure.step('Постусловие: удаляем созданного курьера')
+    def delete_courier(self, courier_id):
+        response = requests.delete(f'{BASE_URL}{COURIER_ENDPOINT}/{courier_id}')
+        return response

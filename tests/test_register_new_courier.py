@@ -20,22 +20,23 @@ class TestRegisterCourier:
             "password": password,
             "firstName": first_name
         } 
-        # Отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response
-        response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
+        with allure.step('Отправляем запрос на регистрацию курьера'):
+            response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
         # Проверям код и текст ответа
         assert response.status_code == 201
         assert response.text == '{"ok":true}'
 
-        # Постусловие: возвращаем тестовые данные в исходное состояние: определяем id курьера и удаляем его
-        response = requests.post(BASE_URL+LOGIN_ENDPOINT, data={"login": login, "password": password})
+        with allure.step('Определяем id курьера'):
+            response = requests.post(BASE_URL+LOGIN_ENDPOINT, data={"login": login, "password": password})
         id_courier = response.json()['id']
-        requests.delete(f'{BASE_URL}{COURIER_ENDPOINT}/{id_courier}')
+        with allure.step('Постусловие: удаляем созданного курьера'):
+            requests.delete(f'{BASE_URL}{COURIER_ENDPOINT}/{id_courier}')
             
     @allure.title('Проверка невозможности регистрации одного и того же курьера дважды')
     def test_register_two_same_courier(self, login):
         # Предусловие: регистрируем нового курьера и получаем логин и пароль (в фикстуре login)
-        # Пытаемся снова зарегистрировать этого же курьера
-        response = requests.post(BASE_URL+COURIER_ENDPOINT, data=login)
+        with allure.step('Пытаемся снова зарегистрировать этого же курьера'):
+            response = requests.post(BASE_URL+COURIER_ENDPOINT, data=login)
         assert response.status_code == 409
         assert response.json()["message"] == "Этот логин уже используется. Попробуйте другой."
 
@@ -50,8 +51,8 @@ class TestRegisterCourier:
             "password": password,
             "firstName": first_name
         } 
-        # Пытаемся зарегистрироваться без логина
-        response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
+        with allure.step('Пытаемся зарегистрироваться без логина'):
+            response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
         assert response.status_code == 400
         assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
 
@@ -66,7 +67,7 @@ class TestRegisterCourier:
             "login": login,
             "firstName": first_name
         } 
-        # Пытаемся зарегистрироваться без пароля
-        response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
+        with allure.step('Пытаемся зарегистрироваться без пароля'):
+            response = requests.post(BASE_URL+COURIER_ENDPOINT, data=payload)
         assert response.status_code == 400
         assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
